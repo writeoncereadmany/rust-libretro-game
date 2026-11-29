@@ -46,7 +46,7 @@
   <object id="45" gid="121" x="12" y="156" width="12" height="12"/>
   <object id="46" gid="128" x="180" y="36" width="12" height="12">
    <properties>
-    <property name="destination" value="hills"/>
+    <property name="destination" value="crests"/>
    </properties>
   </object>
   <object id="49" gid="122" x="312" y="132" width="12" height="12"/>
