@@ -1,13 +1,20 @@
+use crate::app::pandamonium::ToTitlescreen;
 use crate::screens::screen::Screen;
 use engine::assets::map::Map;
 use engine::events::event::{Event, Events};
+use engine::events::input::ButtonPressed;
 use engine::renderer::asset_renderer::AssetRenderer;
+use rust_libretro::types::JoypadState;
 
 pub struct InfoScreen(pub Map);
 
-
 impl Screen for InfoScreen {
-    fn on_event(&mut self, _event: &Event, _events: &mut Events) {
+    fn on_event(&mut self, event: &Event, events: &mut Events) {
+        event.apply(|ButtonPressed(button)| {
+            if button == &JoypadState::START || button == &JoypadState::SELECT{
+                events.fire(ToTitlescreen())
+            }
+        });
     }
 
     fn draw(&mut self, renderer: &mut AssetRenderer) {
