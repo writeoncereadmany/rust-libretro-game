@@ -123,7 +123,7 @@ impl Pandamonium {
         });
         event.apply(|ToInfoscreen()| {
             let map: &Map = self.assets.maps.get("info").unwrap();
-            self.screen = Box::new(InfoScreen(Map::clone(map)));
+            self.screen = Box::new(InfoScreen::new(events, Map::clone(map)));
         });
     }
 }

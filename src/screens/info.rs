@@ -1,3 +1,4 @@
+use std::time::Duration;
 use crate::app::pandamonium::ToTitlescreen;
 use crate::screens::screen::Screen;
 use engine::assets::map::Map;
@@ -6,12 +7,21 @@ use engine::events::input::ButtonPressed;
 use engine::renderer::asset_renderer::AssetRenderer;
 use rust_libretro::types::JoypadState;
 
-pub struct InfoScreen(pub Map);
+pub struct InfoScreen(Map);
+
+impl InfoScreen {
+    pub fn new(events: &mut Events, map: Map) -> Self {
+        events.schedule("Info", Duration::from_secs(15), ToTitlescreen());
+        InfoScreen(map)
+    }
+}
 
 impl Screen for InfoScreen {
     fn on_event(&mut self, event: &Event, events: &mut Events) {
+        event.apply(|&dt| events.elapse("Info", dt));
         event.apply(|ButtonPressed(button)| {
             if button == &JoypadState::START || button == &JoypadState::SELECT{
+                events.clear_schedule("Info");
                 events.fire(ToTitlescreen())
             }
         });
