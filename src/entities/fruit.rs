@@ -3,7 +3,7 @@ use crate::component::graphics::Sprite;
 use crate::component::physics::Position;
 use crate::entities::coin::RespawnGhostCoins;
 use crate::entities::key::Unlock;
-use crate::game::game::{BuyBonus, BuyMetamultiplier, IncreaseMultiplier, Score};
+use crate::game::game::{BuyBonus, BuyExtend, BuyMetamultiplier, IncreaseMultiplier, Score};
 use derive::{Constant, Event, system, spawn};
 use engine::entities::entity::{entity, Entities, EntityId};
 use engine::events::event::Events;
@@ -108,13 +108,13 @@ fn collect_fruit(PickupFruit(id): &PickupFruit, world: &mut Entities, events: &m
         match world.collect::<Fruit>().len() {
             0 => match fruit_type {
                 FruitType::Apple => events.fire(Score(100)),
+                FruitType::Orange => events.fire(Score(200)),
                 FruitType::Banana => events.fire(RespawnGhostCoins()),
+                FruitType::Kiwi => events.fire(Unlock()),
                 FruitType::Cherry => events.fire(IncreaseMultiplier()),
                 FruitType::Watermelon => events.fire(BuyMetamultiplier()),
-                FruitType::Grapes => {}
+                FruitType::Grapes => events.fire(BuyExtend()),
                 FruitType::Strawberry => events.fire(BuyBonus()),
-                FruitType::Kiwi => events.fire(Unlock()),
-                FruitType::Orange => {}
             },
             1 => events.fire(Score(40)),
             2 => events.fire(Score(30)),

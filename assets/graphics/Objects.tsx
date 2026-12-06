@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.0" name="Objects" tilewidth="12" tileheight="12" tilecount="20" columns="4">
- <image source="../graphics/objectsheet.png" width="48" height="60"/>
+<tileset version="1.10" tiledversion="1.11.2" name="Objects" tilewidth="12" tileheight="12" tilecount="24" columns="4">
+ <image source="objectsheet.png" width="48" height="72"/>
  <tile id="0" type="Hero"/>
  <tile id="1" type="Coin"/>
  <tile id="2" type="Bell"/>
@@ -21,4 +21,7 @@
  <tile id="17" type="Orange"/>
  <tile id="18" type="Strawberry"/>
  <tile id="19" type="Kiwi"/>
+ <tile id="20" type="BlueBalloon"/>
+ <tile id="21" type="GreenBalloon"/>
+ <tile id="22" type="RedBalloon"/>
 </tileset>

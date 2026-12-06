@@ -14,8 +14,8 @@ pub fn update_bonus(bonus: &u32, events: &mut Events) {
     update_bonus_sprite(13, bonus, "bonus_1", events);
 }
 
-pub fn update_metamultiplier(bonus: &u32, events: &mut Events) {
-    update_bonus_sprite(12, bonus, "bonus_blank", events);
+pub fn update_metamultiplier(metamultiplier: &u32, events: &mut Events) {
+    update_bonus_sprite(12, metamultiplier, "bonus_blank", events);
 }
 
 fn update_bonus_sprite(x: i32, &bonus: &u32, no_bonus_sprite: &'static str, events: &mut Events) {

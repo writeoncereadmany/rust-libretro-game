@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.0" name="Sprites" class="Sprite" tilewidth="12" tileheight="12" tilecount="120" columns="10">
+<tileset version="1.10" tiledversion="1.11.2" name="Sprites" class="Sprite" tilewidth="12" tileheight="12" tilecount="120" columns="10">
  <image source="spritesheet.png" width="120" height="144"/>
  <tile id="0" type="error"/>
  <tile id="1" type="bell"/>
@@ -9,6 +9,8 @@
  <tile id="5" type="crumbling_3"/>
  <tile id="6" type="bubble_1"/>
  <tile id="7" type="bubble_2"/>
+ <tile id="8" type="balloon_pop_large"/>
+ <tile id="9" type="balloon_pop_small"/>
  <tile id="10" type="panda_doll"/>
  <tile id="11" type="panda_wallslide"/>
  <tile id="12" type="panda_ascend"/>

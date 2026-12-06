@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="16" tilewidth="12" tileheight="12" infinite="0" nextlayerid="4" nextobjectid="44">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="16" tilewidth="12" tileheight="12" infinite="0" nextlayerid="4" nextobjectid="54">
  <tileset firstgid="1" source="../../graphics/Walls.tsx"/>
  <tileset firstgid="121" source="../../graphics/Objects.tsx"/>
+ <tileset firstgid="145" source="../../graphics/Sprites.tsx"/>
  <layer id="1" name="Background" width="30" height="16">
   <data encoding="csv">
 53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,
@@ -46,7 +47,7 @@
   <object id="1" gid="121" x="12" y="156" width="12" height="12"/>
   <object id="2" gid="128" x="168" y="36" width="12" height="12">
    <properties>
-    <property name="destination" value="lake"/>
+    <property name="destination" value="hills"/>
    </properties>
   </object>
   <object id="23" gid="122" x="336" y="144" width="12" height="12"/>
@@ -69,5 +70,8 @@
   <object id="40" gid="122" x="180" y="144" width="12" height="12"/>
   <object id="41" gid="122" x="180" y="132" width="12" height="12"/>
   <object id="43" gid="122" x="168" y="132" width="12" height="12"/>
+  <object id="51" gid="141" x="24" y="24" width="12" height="12"/>
+  <object id="52" gid="142" x="324" y="24" width="12" height="12"/>
+  <object id="53" gid="143" x="24" y="96" width="12" height="12"/>
  </objectgroup>
 </map>

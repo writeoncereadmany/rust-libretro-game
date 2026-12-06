@@ -42,6 +42,9 @@ pub struct BuyMetamultiplier();
 pub struct BuyBonus();
 
 #[derive(Event)]
+pub struct BuyExtend();
+
+#[derive(Event)]
 pub struct CompleteLevel(pub String);
 
 #[derive(Event)]
@@ -71,6 +74,12 @@ pub enum Character {
 #[derive(Clone, Constant)]
 pub struct Options {
     pub character: Character
+}
+
+enum Buyable {
+    Metamultiplier,
+    Double,
+    Extend
 }
 
 pub struct Game {
@@ -135,6 +144,24 @@ impl Game {
         self.bonus = bonus;
         update_bonus(&self.bonus, events);
     }
+    
+    fn buy(&mut self, buyable: &Buyable, events: &mut Events) {
+        match self.bonus {
+            5 => match buyable {
+                Buyable::Double => events.fire(SetTotalScore(self.score * 2)),
+                Buyable::Metamultiplier => { 
+                    self.metamultiplier += 1;
+                    update_metamultiplier(&self.metamultiplier, events)
+                },
+                Buyable::Extend => {},
+            }
+            4 => events.fire(Score(1000)),
+            3 => events.fire(Score(500)),
+            2 => events.fire(Score(200)),
+            _otherwise => events.fire(Score(100))
+        }
+        self.set_bonus(1, events);
+    }
 }
 
 impl Screen for Game {
@@ -195,22 +222,15 @@ impl Screen for Game {
         });
 
         event.apply(|BuyMetamultiplier()| {
-            if self.bonus == 5 {
-                self.metamultiplier += 1;
-                update_metamultiplier(&self.metamultiplier, events)
-            }
-            self.set_bonus(1, events);
+            self.buy(&Buyable::Metamultiplier, events);
         });
 
         event.apply(|BuyBonus()| {
-            match self.bonus {
-                5 => events.fire(Score(10_000)),
-                4 => events.fire(Score(5_000)),
-                3 => events.fire(Score(2_000)),
-                2 => events.fire(Score(1_000)),
-                _otherwise => events.fire(Score(100))
-            }
-            self.set_bonus(1, events);
+            self.buy(&Buyable::Double, events);
+        });
+
+        event.apply(|BuyExtend()| {
+            self.buy(&Buyable::Extend, events);
         });
 
         event.apply(|CompleteLevel(map)| {
@@ -236,7 +256,6 @@ impl Screen for Game {
         draw_sprites(&below_hud, renderer);
         renderer.draw_hud();
         draw_sprites(&above_hud, renderer);
-
     }
 }
 
