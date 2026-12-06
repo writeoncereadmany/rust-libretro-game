@@ -1,17 +1,16 @@
-use std::time::Duration;
 use crate::component::collisions::{Collided, Interactable};
 use crate::component::graphics::{Animation, Sprite};
 use crate::component::lifecycle::Destroy;
 use crate::component::physics::Position;
 use crate::component::time::{Period, Phase};
-use crate::entities::hero::{Hero};
-use derive::{Constant, Event, system, spawn};
+use crate::entities::hero::Hero;
+use crate::game::game::{BuyBonus, BuyExtend, BuyMetamultiplier};
+use derive::{spawn, system, Constant, Event};
 use engine::entities::entity::{entity, Entities, EntityId};
 use engine::events::event::Events;
 use engine::events::spawner::Spawn;
 use engine::shapes::shape::Shape;
-use engine::shapes::vec2d::Vec2d;
-use crate::game::game::{BuyBonus, BuyExtend, BuyMetamultiplier};
+use std::time::Duration;
 
 #[derive(Constant, Clone, Copy)]
 enum BalloonType {
@@ -87,7 +86,7 @@ fn collide_balloon(Collided(first, second, _push): &Collided, world: &mut Entiti
 fn collide_with_balloon(second: &EntityId, events: &mut Events, x: f64, y: f64, balloon_type: &BalloonType) {
     events.fire(Destroy(*second));
     events.fire(SpawnBalloonPop(x, y));
-    match (balloon_type) {
+    match balloon_type {
         BalloonType::RedBalloon => events.fire(BuyBonus()),
         BalloonType::GreenBalloon => events.fire(BuyMetamultiplier()),
         BalloonType::BlueBalloon => events.fire(BuyExtend()),
