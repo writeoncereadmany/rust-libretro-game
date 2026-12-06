@@ -1,3 +1,4 @@
+use std::time::Duration;
 use crate::app::pandamonium::{StartGame, ToInfoscreen};
 use crate::game::game::Character;
 use crate::screens::screen::Screen;
@@ -14,7 +15,8 @@ pub struct TitleScreen {
 }
 
 impl TitleScreen {
-    pub fn new() -> Self {
+    pub fn new(events: &mut Events) -> Self {
+        events.schedule("Title", Duration::from_secs(10), ToInfoscreen());
         TitleScreen {
             character: Character::Bluu,
         }
@@ -25,9 +27,11 @@ impl Screen for TitleScreen {
     fn on_event(&mut self, event: &Event, events: &mut Events) {
         event.apply(|ButtonPressed(button)| {
             if button == &JoypadState::START {
+                events.clear_schedule("Title");
                 events.fire(StartGame(self.character.clone()))
             }
             if button == &JoypadState::SELECT {
+                events.clear_schedule("Title");
                 events.fire(ToInfoscreen())
             }
             if button == &JoypadState::RIGHT {
@@ -37,6 +41,7 @@ impl Screen for TitleScreen {
                 self.character = Character::Bluu;
             }
         });
+        event.apply(|&dt| events.elapse("Title", dt));
     }
 
     fn draw(&mut self, renderer: &mut AssetRenderer) {

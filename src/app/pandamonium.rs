@@ -18,6 +18,7 @@ use std::time::Duration;
 use engine::assets::map::Map;
 use tracing_appender::non_blocking::WorkerGuard;
 use crate::screens::info::InfoScreen;
+use crate::screens::loading::LoadingScreen;
 
 pub struct Pandamonium {
     assets: Rc<Assets>,
@@ -59,7 +60,7 @@ impl Application for Pandamonium {
             dispatcher: Rc::new(Dispatcher::discover()),
             spawner: Rc::new(Spawner::discover()),
             previous_joypad_state: JoypadState::empty(),
-            screen: Box::new(TitleScreen::new()),
+            screen: Box::new(LoadingScreen()),
             _logger_worker: logger_worker
         }
     }
@@ -118,7 +119,7 @@ impl Pandamonium {
             events.fire(StartLevel(first_level));
         });
         event.apply(|ToTitlescreen()| {
-            self.screen = Box::new(TitleScreen::new())
+            self.screen = Box::new(TitleScreen::new(events))
         });
         event.apply(|ToInfoscreen()| {
             let map: &Map = self.assets.maps.get("info").unwrap();
