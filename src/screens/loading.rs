@@ -8,7 +8,7 @@ pub struct LoadingScreen();
 
 impl Screen for LoadingScreen {
     fn on_event(&mut self, event: &Event, events: &mut Events) {
-        event.apply(|dt: &Duration| events.fire(ToTitlescreen()));
+        event.apply(|_: &Duration| events.fire(ToTitlescreen()));
     }
 
     fn draw(&mut self, _renderer: &mut AssetRenderer) {
