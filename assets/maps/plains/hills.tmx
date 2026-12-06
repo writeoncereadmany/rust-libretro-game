@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="16" tilewidth="12" tileheight="12" infinite="0" nextlayerid="4" nextobjectid="54">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="16" tilewidth="12" tileheight="12" infinite="0" nextlayerid="4" nextobjectid="56">
  <tileset firstgid="1" source="../../graphics/Walls.tsx"/>
  <tileset firstgid="121" source="../../graphics/Objects.tsx"/>
  <tileset firstgid="145" source="../../graphics/Sprites.tsx"/>
@@ -73,5 +73,7 @@
   <object id="51" gid="141" x="24" y="24" width="12" height="12"/>
   <object id="52" gid="142" x="324" y="24" width="12" height="12"/>
   <object id="53" gid="143" x="24" y="96" width="12" height="12"/>
+  <object id="54" gid="129" x="96" y="72" width="12" height="12"/>
+  <object id="55" gid="129" x="264" y="120" width="12" height="12"/>
  </objectgroup>
 </map>

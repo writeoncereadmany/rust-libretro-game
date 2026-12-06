@@ -10,7 +10,7 @@ use engine::shapes::shape::Shape;
 use crate::component::collisions::{Actor, Collided, Interactable};
 use crate::entities::hero::Hero;
 use crate::entities::sparkle::SpawnSparkle;
-use crate::game::game::Score;
+use crate::game::game::{IncreaseMultiplier, Score};
 
 #[derive(Event)]
 pub struct SpawnChest(f64, f64);
@@ -33,6 +33,11 @@ pub struct Ruby();
 #[spawn("Chest")]
 fn chest(spawn: Spawn, events: &mut Events) {
     events.fire(SpawnChest(spawn.x, spawn.y));
+}
+
+#[spawn("Ruby")]
+fn ruby(spawn: Spawn, events: &mut Events) {
+    events.fire(SpawnRuby(spawn.x, spawn.y));
 }
 
 #[system]
@@ -86,6 +91,7 @@ fn pickup_ruby(Collided(first, second, _): &Collided, world: &mut Entities, even
 fn collect_ruby(PickupRuby(ruby): &PickupRuby, world: &mut Entities, events: &mut Events) {
     if let Some(Position(x, y)) = world.delete(ruby) {
         events.fire(SpawnSparkle(x, y));
+        events.fire(IncreaseMultiplier());
         events.fire(Score(100));
     }
 }

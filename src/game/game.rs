@@ -89,6 +89,7 @@ pub struct Game {
     spawner: Rc<Spawner>,
     bonus: u32,
     metamultiplier: u32,
+    bonus_limit: u32,
     score: u32,
     paused: bool,
     game_over_timer: TimerId,
@@ -106,6 +107,7 @@ impl Game {
             spawner,
             bonus: 1,
             metamultiplier: 1,
+            bonus_limit: 5,
             score: 0,
             paused: false,
             game_over_timer: TimerId::MAX,
@@ -135,30 +137,45 @@ impl Game {
         self.current_level = map.clone();
 
         self.flashlamp_timers = setup_flashlamps(events);
-        setup_hud(events, &self.score, &self.bonus, &self.metamultiplier);
+        setup_hud(events, &self.score, &self.bonus, &self.metamultiplier, &self.bonus_limit);
         self.game_over_timer = events.schedule("Game", Duration::from_secs_f64(12.4), Failed());
         events.fire(SpawnTimeBonus(12.4));
     }
 
     fn set_bonus(&mut self, bonus: u32, events: &mut Events) {
         self.bonus = bonus;
-        update_bonus(&self.bonus, events);
+        update_bonus(&self.bonus, &self.bonus_limit, events);
     }
-    
+
     fn buy(&mut self, buyable: &Buyable, events: &mut Events) {
-        match self.bonus {
-            5 => match buyable {
+        if self.bonus == self.bonus_limit {
+            match buyable {
                 Buyable::Double => events.fire(SetTotalScore(self.score * 2)),
-                Buyable::Metamultiplier => { 
+                Buyable::Metamultiplier => {
                     self.metamultiplier += 1;
                     update_metamultiplier(&self.metamultiplier, events)
                 },
-                Buyable::Extend => {},
+                Buyable::Extend => if self.bonus_limit == 5 {
+                    self.bonus_limit = 10
+                } else {
+                    self.metamultiplier += 1;
+                    update_metamultiplier(&self.metamultiplier, events);
+                    events.fire(SetTotalScore(self.score * 2));
+                }
             }
-            4 => events.fire(Score(1000)),
-            3 => events.fire(Score(500)),
-            2 => events.fire(Score(200)),
-            _otherwise => events.fire(Score(100))
+        }
+        else {
+            match self.bonus {
+                2 => events.fire(Score(100)),
+                3 => events.fire(Score(250)),
+                4 => events.fire(Score(500)),
+                5 => events.fire(Score(1000)),
+                6 => events.fire(Score(2500)),
+                7 => events.fire(Score(5000)),
+                8 => events.fire(Score(10000)),
+                9 => events.fire(Score(25000)),
+                _otherwise => events.fire(Score(10))
+            }
         }
         self.set_bonus(1, events);
     }
@@ -207,14 +224,31 @@ impl Screen for Game {
         });
 
         event.apply(|IncreaseMultiplier()| {
-            match self.bonus {
-                1 => events.fire(SpawnBonusBalls(140.0, 188.0, vec!["small_ball_red"], 5)),
-                2 => events.fire(SpawnBonusBalls(142.0, 191.0, vec!["small_ball_orange"], 5)),
-                3 => events.fire(SpawnBonusBalls(144.0, 194.0, vec!["small_ball_yellow"], 5)),
-                4 => events.fire(SpawnBonusBalls(144.0, 197.0, vec!["small_ball_green"], 5)),
-                _ => {}
+            if self.bonus_limit == 5
+            {
+                match self.bonus {
+                    1 => events.fire(SpawnBonusBalls(140.0, 188.0, vec!["small_ball_red"], 5)),
+                    2 => events.fire(SpawnBonusBalls(142.0, 191.0, vec!["small_ball_orange"], 5)),
+                    3 => events.fire(SpawnBonusBalls(144.0, 194.0, vec!["small_ball_yellow"], 5)),
+                    4 => events.fire(SpawnBonusBalls(144.0, 197.0, vec!["small_ball_green"], 5)),
+                    _ => {}
+                }
             }
-            events.schedule("Game", Duration::from_secs_f64(1.0), ApplyMultiplier((self.bonus + 1).clamp(1, 5)));
+            else {
+                match self.bonus {
+                    1 => events.fire(SpawnBonusBalls(140.0, 188.0, vec!["small_ball_red"], 5)),
+                    2 => events.fire(SpawnBonusBalls(140.0, 191.0, vec!["small_ball_orange"], 5)),
+                    3 => events.fire(SpawnBonusBalls(144.0, 191.0, vec!["small_ball_orange"], 5)),
+                    4 => events.fire(SpawnBonusBalls(140.0, 194.0, vec!["small_ball_yellow"], 5)),
+                    5 => events.fire(SpawnBonusBalls(144.0, 194.0, vec!["small_ball_yellow"], 5)),
+                    6 => events.fire(SpawnBonusBalls(148.0, 194.0, vec!["small_ball_yellow"], 5)),
+                    7 => events.fire(SpawnBonusBalls(140.0, 197.0, vec!["small_ball_green"], 5)),
+                    8 => events.fire(SpawnBonusBalls(144.0, 197.0, vec!["small_ball_green"], 5)),
+                    9 => events.fire(SpawnBonusBalls(148.0, 197.0, vec!["small_ball_green"], 5)),
+                    _ => {}
+                }
+            }
+            events.schedule("Game", Duration::from_secs_f64(1.0), ApplyMultiplier((self.bonus + 1).clamp(1, self.bonus_limit)));
         });
 
         event.apply(|ApplyMultiplier(mult)| {
