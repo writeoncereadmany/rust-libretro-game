@@ -5,7 +5,7 @@ use crate::component::physics::Position;
 use crate::component::time::{Period, Phase};
 use crate::entities::hero::Hero;
 use crate::game::game::{BuyBonus, BuyExtend, BuyMetamultiplier};
-use derive::{spawn, system, Constant, Event};
+use derive::{spawn, system, Constant, Event, Variable};
 use engine::entities::entity::{entity, Entities, EntityId};
 use engine::events::event::Events;
 use engine::events::spawner::Spawn;
@@ -21,6 +21,9 @@ enum BalloonType {
 
 #[derive(Constant, Clone)]
 struct Balloon(BalloonType);
+
+#[derive(Constant, Clone)]
+struct BasePosition(f64, f64);
 
 #[derive(Event)]
 pub struct SpawnBalloon(f64, f64, BalloonType);
@@ -47,8 +50,11 @@ fn blue_balloon(spawn: Spawn, events: &mut Events) {
 fn spawn_balloon(&SpawnBalloon(x, y, balloon_type): &SpawnBalloon, world: &mut Entities, _events: &mut Events) {
     world.spawn(entity()
         .with(Balloon(balloon_type.clone()))
+        .with(BasePosition(x, y))
         .with(Position(x, y))
         .with(Interactable())
+        .with(Phase(0.0))
+        .with(Period(2.0))
         .with(match balloon_type {
             BalloonType::RedBalloon => Sprite::sprite("balloon_red", 6),
             BalloonType::BlueBalloon => Sprite::sprite("balloon_blue", 6),
@@ -81,6 +87,21 @@ fn collide_balloon(Collided(first, second, _push): &Collided, world: &mut Entiti
     world.apply_to_pair(second, first, |Hero(), (Balloon(balloon_type), Position(x, y))| {
         collide_with_balloon(first, events, x, y, &balloon_type);
     });
+}
+
+#[system]
+fn bob(_dt: &Duration, world: &mut Entities, _events: &mut Events) {
+    world.apply(|(Balloon(_), Phase(phase), BasePosition(x, y))| {
+        if 0.25 < phase && phase < 0.50 {
+            Position(x, y - 1.0)
+        }
+        else if 0.75 < phase && phase < 1.00 {
+            Position(x, y + 1.0)
+        }
+        else {
+            Position(x, y)
+        }
+    })
 }
 
 fn collide_with_balloon(second: &EntityId, events: &mut Events, x: f64, y: f64, balloon_type: &BalloonType) {
