@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-up" width="48" height="27" tilewidth="8" tileheight="8" infinite="0" nextlayerid="3" nextobjectid="130">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-up" width="48" height="27" tilewidth="8" tileheight="8" infinite="0" nextlayerid="4" nextobjectid="130">
  <tileset firstgid="1" source="../fonts/Spritefont_Medium.tsx"/>
  <tileset firstgid="81" source="../graphics/Sprites.tsx"/>
  <tileset firstgid="201" source="../graphics/Objects.tsx"/>
+ <tileset firstgid="221" source="8x8.tsx"/>
  <layer id="1" name="tiles" width="48" height="27">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
