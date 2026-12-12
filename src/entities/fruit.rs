@@ -13,14 +13,14 @@ use engine::shapes::shape::Shape;
 // (10, 20, 30, 40)
 // and then on collecting the last fruit you get a different bonus:
 
-// Apple (ruby): score 100 points
-// Cherry (???): add one to multiplier
+// Apple (points): score 100 points
+// Cherry (ruby): add one to multiplier
 // Banana (bell): respawn all coins in the stage
-// Watermelon (???): if mult at max, cash it in for +1 metamultiplier, otherwise 100 points
-// Grapes (???): raise the bonus exit flag
-// Strawberry (???): if mult at max, cash it in for 10,000 pts, otherwise 100 points
+// Watermelon (green balloon): if mult at max, cash it in for +1 metamultiplier, otherwise 100 points
+// Grapes (blue balloon): if mult at max, cash it in to increase bonus limit to 10, otherwise points
+// Strawberry (red balloon): if mult at max, cash it in for 10,000 pts, otherwise 100 points
 // Kiwi (key): unlock all lockboxes and chests
-// Orange (???): ???
+// Orange (points): score 200 points
 
 #[derive(Constant, Clone, Copy)]
 struct Fruit();

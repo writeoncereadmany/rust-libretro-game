@@ -115,17 +115,7 @@ pub fn buy(bonus: u32, bonus_limit: u32, buyable: &Buyable, events: &mut Events)
         }
     }
     else {
-        match bonus {
-            2 => events.fire(Score(100)),
-            3 => events.fire(Score(250)),
-            4 => events.fire(Score(500)),
-            5 => events.fire(Score(1000)),
-            6 => events.fire(Score(2000)),
-            7 => events.fire(Score(3000)),
-            8 => events.fire(Score(4000)),
-            9 => events.fire(Score(5000)),
-            _otherwise => events.fire(Score(10))
-        }
+        events.fire(Score(100));
     }
     events.fire(ResetMultiplier());
 }
