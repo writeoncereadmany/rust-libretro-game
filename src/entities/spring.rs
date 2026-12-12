@@ -35,7 +35,7 @@ fn spawn_spring(&SpawnSpring(x, y): &SpawnSpring, world: &mut Entities, _events:
         .with(Interactable())
         .with(Sprite::sprite("spring_down", 3))
         .with(Position(x, y))
-        .with(Shape::bbox(0.15, 0.0, 0.6, 0.2))
+        .with(Shape::bbox(2.0, 0.0, 8.0, 0.2))
     );
 }
 
