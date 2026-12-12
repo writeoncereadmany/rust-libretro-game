@@ -26,7 +26,7 @@ fn decrement_bonus(dt: &Duration, world: &mut Entities, _events: &mut Events) {
 #[system]
 fn apply_bonus(_complete: &CompleteLevel, world: &mut Entities, events: &mut Events) {
     world.apply(|TimeBonus(t)| {
-        let bonus = (t * 2.0) as u32 * 5;
+        let bonus = (t * 10.0) as u32;
         events.fire(DisplayMessage(format!("Time bonus: {}!", bonus)));
         events.fire(Score(bonus));
     })
