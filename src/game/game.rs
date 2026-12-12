@@ -63,7 +63,10 @@ pub struct Failed();
 pub struct Score(pub u32);
 
 #[derive(Event)]
-pub struct SetTotalScore(pub u32);
+pub struct DoubleScore();
+
+#[derive(Event)]
+pub struct UpdateScore(pub u32);
 
 #[derive(Event)]
 pub struct Pay(pub u32);
@@ -140,9 +143,6 @@ impl Game {
             None => panic!("Map {map} could not be found")
         };
 
-        events.fire(SetTotalScore(self.score));
-
-
         self.current_level = map.clone();
 
         self.flashlamp_timers = setup_flashlamps(events);
@@ -164,7 +164,7 @@ impl Game {
     fn buy(&mut self, buyable: &Buyable, events: &mut Events) {
         if self.bonus == self.bonus_limit {
             match buyable {
-                Buyable::Double => events.fire(SetTotalScore(self.score * 2)),
+                Buyable::Double => events.fire(DoubleScore()),
                 Buyable::Metamultiplier => {
                     events.fire(IncreaseMetamultiplier());
                 },
@@ -172,7 +172,7 @@ impl Game {
                     self.bonus_limit = 10
                 } else {
                     events.fire(IncreaseMetamultiplier());
-                    events.fire(SetTotalScore(self.score * 2));
+                    events.fire(DoubleScore());
                 }
             }
         }
@@ -206,17 +206,22 @@ impl Screen for Game {
         event.apply(|StartLevel(map)| self.load_map(map, events));
 
         event.apply(|Score(score)| {
-            events.fire(SetTotalScore(self.score + (score * self.bonus * self.metamultiplier)));
+            self.score += score * self.bonus * self.metamultiplier;
+            events.fire(UpdateScore(self.score))
         });
 
-        event.apply(|SetTotalScore(score)| {
-            self.score = *score;
-            hud::update_score(score, events);
+        event.apply(|DoubleScore()| {
+            self.score += self.score;
+            events.fire(UpdateScore(self.score))
         });
 
         event.apply(|Pay(cost)| {
             self.score -= cost;
-            events.fire(SetTotalScore(self.score));
+            events.fire(UpdateScore(self.score));
+        });
+
+        event.apply(|UpdateScore(score)| {
+            hud::update_score(score, events);
         });
 
         event.apply(|Failed()| {

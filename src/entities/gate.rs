@@ -5,7 +5,7 @@ use crate::component::physics::Position;
 use crate::entities::failureballs::SpawnFailureBall;
 use crate::entities::hero::Hero;
 use crate::entities::map::CollisionType;
-use crate::game::game::{Pay, SetTotalScore};
+use crate::game::game::{Pay, UpdateScore};
 use derive::{spawn, system, Constant, Event};
 use engine::entities::entity::{entity, not, Entities, Id};
 use engine::events::event::Events;
@@ -109,7 +109,7 @@ fn spawn_tollsign(tollsign: &SpawnTollsign, world: &mut Entities, _events: &mut 
 }
 
 #[system]
-fn toll_afforded(&SetTotalScore(score): &SetTotalScore, world: &mut Entities, events: &mut Events) {
+fn toll_afforded(&UpdateScore(score): &UpdateScore, world: &mut Entities, events: &mut Events) {
     world.apply(|Toll(toll)| {
         if score >= toll {
             events.fire(OpenTollgate())
