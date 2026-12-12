@@ -3,11 +3,12 @@ mod game;
 mod screens;
 mod component;
 mod entities;
+mod input;
 
 use crate::app::pandamonium::Pandamonium;
 use engine::events::event::Events;
 use engine::retroarch::RetroarchCore;
-use rust_libretro::{retro_core};
+use rust_libretro::retro_core;
 
 retro_core!(RetroarchCore::<Pandamonium> {
     application: None,

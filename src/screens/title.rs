@@ -1,5 +1,4 @@
-use std::time::Duration;
-use crate::app::pandamonium::{StartGame, ToInfoscreen};
+use crate::app::pandamonium::{StartGame, ToHighScoreScreen};
 use crate::game::game::Character;
 use crate::screens::screen::Screen;
 use engine::events::event::{Event, Events};
@@ -9,6 +8,7 @@ use engine::renderer::spritefont::Alignment;
 use engine::renderer::spritefont::HorizontalAlignment::CENTER;
 use engine::renderer::spritefont::VerticalAlignment::MIDDLE;
 use rust_libretro::types::JoypadState;
+use std::time::Duration;
 
 pub struct TitleScreen {
     character: Character,
@@ -16,7 +16,7 @@ pub struct TitleScreen {
 
 impl TitleScreen {
     pub fn new(events: &mut Events) -> Self {
-        events.schedule("Title", Duration::from_secs(10), ToInfoscreen());
+        events.schedule("Title", Duration::from_secs(10), ToHighScoreScreen(0));
         TitleScreen {
             character: Character::Bluu,
         }
@@ -32,7 +32,7 @@ impl Screen for TitleScreen {
             }
             if button == &JoypadState::SELECT {
                 events.clear_schedule("Title");
-                events.fire(ToInfoscreen())
+                events.fire(ToHighScoreScreen(0))
             }
             if button == &JoypadState::RIGHT {
                 self.character = Character::Redd;

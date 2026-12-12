@@ -1,7 +1,12 @@
+use crate::app::savegame::Savegame;
 use crate::game::game::{Character, Game, StartLevel};
+use crate::screens::highscore::HighScoreScreen;
+use crate::screens::info::InfoScreen;
+use crate::screens::loading::LoadingScreen;
 use crate::screens::screen::Screen;
 use crate::screens::title::TitleScreen;
 use derive::Event;
+use engine::assets::map::Map;
 use engine::assets::Assets;
 use engine::events::dispatcher::Dispatcher;
 use engine::events::event::{Event, Events};
@@ -9,16 +14,14 @@ use engine::events::input::fire_input_events;
 use engine::events::spawner::Spawner;
 use engine::renderer::asset_renderer::AssetRenderer;
 use engine::retroarch::{Application, ApplicationProperties};
-use rust_libretro::contexts::AudioContext;
+use rust_libretro::contexts::{AudioContext, GetMemoryDataContext, GetMemorySizeContext};
 use rust_libretro::input_descriptors;
 use rust_libretro::sys::{retro_input_descriptor, RETRO_DEVICE_ID_JOYPAD_A, RETRO_DEVICE_ID_JOYPAD_DOWN, RETRO_DEVICE_ID_JOYPAD_LEFT, RETRO_DEVICE_ID_JOYPAD_RIGHT, RETRO_DEVICE_ID_JOYPAD_START, RETRO_DEVICE_ID_JOYPAD_UP, RETRO_DEVICE_JOYPAD};
 use rust_libretro::types::JoypadState;
+use std::ffi::{c_uint, c_void};
 use std::rc::Rc;
 use std::time::Duration;
-use engine::assets::map::Map;
 use tracing_appender::non_blocking::WorkerGuard;
-use crate::screens::info::InfoScreen;
-use crate::screens::loading::LoadingScreen;
 
 pub struct Pandamonium {
     assets: Rc<Assets>,
@@ -26,6 +29,7 @@ pub struct Pandamonium {
     dispatcher: Rc<Dispatcher>,
     spawner: Rc<Spawner>,
     screen: Box<dyn Screen>,
+    savegame: Savegame,
     _logger_worker: Option<WorkerGuard>
 }
 
@@ -37,6 +41,9 @@ pub struct ToTitlescreen();
 
 #[derive(Event)]
 pub struct ToInfoscreen();
+
+#[derive(Event)]
+pub struct ToHighScoreScreen(pub u32);
 
 #[derive(Event)]
 pub struct BeforeUpdate();
@@ -61,6 +68,7 @@ impl Application for Pandamonium {
             spawner: Rc::new(Spawner::discover()),
             previous_joypad_state: JoypadState::empty(),
             screen: Box::new(LoadingScreen()),
+            savegame: Savegame::new(),
             _logger_worker: logger_worker
         }
     }
@@ -92,6 +100,14 @@ impl Application for Pandamonium {
 
     fn play(&mut self, _ctx: &mut AudioContext) {}
 
+    fn get_memory_data(&mut self, _id: c_uint, _ctx: &mut GetMemoryDataContext) -> *mut c_void {
+        &raw const self.savegame as *mut c_void
+    }
+
+    fn get_memory_size(&mut self, _id: c_uint, _ctx: &mut GetMemorySizeContext) -> usize {
+        size_of::<Savegame>()
+    }
+
     fn properties() -> ApplicationProperties {
         ApplicationProperties {
             width: 384,
@@ -118,6 +134,9 @@ impl Pandamonium {
             self.screen = Box::new(Game::new(character.clone(), &self.assets, self.dispatcher.clone(), self.spawner.clone()));
             events.fire(StartLevel(first_level));
         });
+        event.apply(|ToHighScoreScreen(score)| {
+            self.screen = Box::new(HighScoreScreen::new(self.savegame.clone(), *score, events));
+        });
         event.apply(|ToTitlescreen()| {
             self.screen = Box::new(TitleScreen::new(events))
         });
@@ -125,5 +144,6 @@ impl Pandamonium {
             let map: &Map = self.assets.maps.get("info").unwrap();
             self.screen = Box::new(InfoScreen::new(events, Map::clone(map)));
         });
+        event.apply(|new_score| {self.savegame.add_score(new_score)});
     }
 }

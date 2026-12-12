@@ -1,4 +1,4 @@
-use crate::app::pandamonium::ToTitlescreen;
+use crate::app::pandamonium::ToHighScoreScreen;
 use crate::component::graphics::Sprite;
 use crate::component::physics::Position;
 use crate::entities::load_map;
@@ -176,7 +176,7 @@ impl Screen for Game {
 
             if self.bonus == 1 {
                 events.fire(DisplayMessage("Game over!".to_string()));
-                events.schedule("Game", Duration::from_secs_f64(1.5), ToTitlescreen());
+                events.schedule("Game", Duration::from_secs_f64(1.5), ToHighScoreScreen(self.score));
             } else {
                 events.fire(ResetMultiplier());
                 events.fire(DisplayMessage("Too bad!".to_string()));
