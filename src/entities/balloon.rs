@@ -4,7 +4,7 @@ use crate::component::lifecycle::Destroy;
 use crate::component::physics::Position;
 use crate::component::time::{Period, Phase};
 use crate::entities::hero::Hero;
-use crate::game::game::{BuyBonus, BuyExtend, BuyMetamultiplier};
+use crate::game::game::{BuyDouble, BuyExtend, BuyMetamultiplier};
 use derive::{spawn, system, Constant, Event, Variable};
 use engine::entities::entity::{entity, Entities, EntityId};
 use engine::events::event::Events;
@@ -108,7 +108,7 @@ fn collide_with_balloon(second: &EntityId, events: &mut Events, x: f64, y: f64, 
     events.fire(Destroy(*second));
     events.fire(SpawnBalloonPop(x, y));
     match balloon_type {
-        BalloonType::RedBalloon => events.fire(BuyBonus()),
+        BalloonType::RedBalloon => events.fire(BuyDouble()),
         BalloonType::GreenBalloon => events.fire(BuyMetamultiplier()),
         BalloonType::BlueBalloon => events.fire(BuyExtend()),
     }

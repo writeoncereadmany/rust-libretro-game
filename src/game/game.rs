@@ -1,14 +1,12 @@
 use crate::app::pandamonium::ToTitlescreen;
 use crate::component::graphics::Sprite;
 use crate::component::physics::Position;
-use crate::entities::failureballs::SpawnFailureBall;
 use crate::entities::load_map;
 use crate::entities::message::DisplayMessage;
-use crate::entities::radial::SpawnBonusBalls;
 use crate::entities::timebonus::SpawnTimeBonus;
 use crate::game::flashlamps::setup_flashlamps;
-use crate::game::hud;
-use crate::game::hud::{setup_hud, update_bonus, update_metamultiplier};
+use crate::game::hud::setup_hud;
+use crate::game::score;
 use crate::screens::screen::Screen;
 use derive::{Constant, Event};
 use engine::assets::Assets;
@@ -48,7 +46,7 @@ pub struct ApplyMetamultiplierIncrease();
 pub struct BuyMetamultiplier();
 
 #[derive(Event)]
-pub struct BuyBonus();
+pub struct BuyDouble();
 
 #[derive(Event)]
 pub struct BuyExtend();
@@ -64,6 +62,9 @@ pub struct Score(pub u32);
 
 #[derive(Event)]
 pub struct DoubleScore();
+
+#[derive(Event)]
+pub struct DoubleLimit();
 
 #[derive(Event)]
 pub struct UpdateScore(pub u32);
@@ -88,7 +89,7 @@ pub struct Options {
     pub character: Character
 }
 
-enum Buyable {
+pub enum Buyable {
     Metamultiplier,
     Double,
     Extend
@@ -99,10 +100,10 @@ pub struct Game {
     world: Entities,
     dispatcher: Rc<Dispatcher>,
     spawner: Rc<Spawner>,
-    bonus: u32,
-    metamultiplier: u32,
-    bonus_limit: u32,
-    score: u32,
+    pub bonus: u32,
+    pub metamultiplier: u32,
+    pub bonus_limit: u32,
+    pub score: u32,
     paused: bool,
     game_over_timer: TimerId,
     flashlamp_timers: Vec<TimerId>,
@@ -151,46 +152,7 @@ impl Game {
         events.fire(SpawnTimeBonus(12.4));
     }
 
-    fn set_bonus(&mut self, bonus: u32, events: &mut Events) {
-        self.bonus = bonus;
-        update_bonus(&self.bonus, &self.bonus_limit, events);
-    }
 
-    fn set_metamultiplier(&mut self, metamultiplier: u32, events: &mut Events) {
-        self.metamultiplier = metamultiplier;
-        update_metamultiplier(&self.metamultiplier, events);
-    }
-
-    fn buy(&mut self, buyable: &Buyable, events: &mut Events) {
-        if self.bonus == self.bonus_limit {
-            match buyable {
-                Buyable::Double => events.fire(DoubleScore()),
-                Buyable::Metamultiplier => {
-                    events.fire(IncreaseMetamultiplier());
-                },
-                Buyable::Extend => if self.bonus_limit == 5 {
-                    self.bonus_limit = 10
-                } else {
-                    events.fire(IncreaseMetamultiplier());
-                    events.fire(DoubleScore());
-                }
-            }
-        }
-        else {
-            match self.bonus {
-                2 => events.fire(Score(100)),
-                3 => events.fire(Score(250)),
-                4 => events.fire(Score(500)),
-                5 => events.fire(Score(1000)),
-                6 => events.fire(Score(2500)),
-                7 => events.fire(Score(5000)),
-                8 => events.fire(Score(10000)),
-                9 => events.fire(Score(25000)),
-                _otherwise => events.fire(Score(10))
-            }
-        }
-        events.fire(ResetMultiplier());
-    }
 }
 
 impl Screen for Game {
@@ -205,24 +167,7 @@ impl Screen for Game {
         event.apply(|Unpause()| { self.paused = false; });
         event.apply(|StartLevel(map)| self.load_map(map, events));
 
-        event.apply(|Score(score)| {
-            self.score += score * self.bonus * self.metamultiplier;
-            events.fire(UpdateScore(self.score))
-        });
-
-        event.apply(|DoubleScore()| {
-            self.score += self.score;
-            events.fire(UpdateScore(self.score))
-        });
-
-        event.apply(|Pay(cost)| {
-            self.score -= cost;
-            events.fire(UpdateScore(self.score));
-        });
-
-        event.apply(|UpdateScore(score)| {
-            hud::update_score(score, events);
-        });
+        score::score(self, event, events);
 
         event.apply(|Failed()| {
             events.cancel("Game", &self.game_over_timer);
@@ -238,73 +183,7 @@ impl Screen for Game {
                 events.schedule("Game", Duration::from_secs_f64(1.5), StartLevel(self.current_level.clone()));
             }
         });
-
-        event.apply(|IncreaseMultiplier()| {
-            if self.bonus_limit == 5
-            {
-                match self.bonus {
-                    1 => events.fire(SpawnBonusBalls(140.0, 188.0, vec!["small_ball_red"], 5)),
-                    2 => events.fire(SpawnBonusBalls(142.0, 191.0, vec!["small_ball_orange"], 5)),
-                    3 => events.fire(SpawnBonusBalls(144.0, 194.0, vec!["small_ball_yellow"], 5)),
-                    4 => events.fire(SpawnBonusBalls(144.0, 197.0, vec!["small_ball_green"], 5)),
-                    _ => {}
-                }
-            }
-            else {
-                match self.bonus {
-                    1 => events.fire(SpawnBonusBalls(140.0, 188.0, vec!["small_ball_red"], 5)),
-                    2 => events.fire(SpawnBonusBalls(140.0, 191.0, vec!["small_ball_orange"], 5)),
-                    3 => events.fire(SpawnBonusBalls(144.0, 191.0, vec!["small_ball_orange"], 5)),
-                    4 => events.fire(SpawnBonusBalls(140.0, 194.0, vec!["small_ball_yellow"], 5)),
-                    5 => events.fire(SpawnBonusBalls(144.0, 194.0, vec!["small_ball_yellow"], 5)),
-                    6 => events.fire(SpawnBonusBalls(148.0, 194.0, vec!["small_ball_yellow"], 5)),
-                    7 => events.fire(SpawnBonusBalls(140.0, 197.0, vec!["small_ball_green"], 5)),
-                    8 => events.fire(SpawnBonusBalls(144.0, 197.0, vec!["small_ball_green"], 5)),
-                    9 => events.fire(SpawnBonusBalls(148.0, 197.0, vec!["small_ball_green"], 5)),
-                    _ => {}
-                }
-            }
-            events.schedule("Game", Duration::from_secs_f64(1.0), ApplyMultiplierIncrease());
-        });
-
-        event.apply(|IncreaseMetamultiplier()| {
-            {
-                match self.metamultiplier {
-                    1 => events.fire(SpawnBonusBalls(128.0, 188.0, vec!["small_ball_red"], 5)),
-                    2 => events.fire(SpawnBonusBalls(130.0, 191.0, vec!["small_ball_orange"], 5)),
-                    3 => events.fire(SpawnBonusBalls(132.0, 194.0, vec!["small_ball_yellow"], 5)),
-                    4 => events.fire(SpawnBonusBalls(132.0, 197.0, vec!["small_ball_green"], 5)),
-                    _ => {}
-                }
-            }
-            events.schedule("Game", Duration::from_secs_f64(1.0), ApplyMetamultiplierIncrease());
-        });
-
-        event.apply(|ApplyMultiplierIncrease()| {
-            self.set_bonus((self.bonus + 1).clamp(1, self.bonus_limit), events);
-        });
-
-        event.apply(|ResetMultiplier()| {
-            drop_miniballs(self.bonus, self.bonus_limit, events);
-            self.set_bonus(1, events);
-        });
-
-        event.apply(|ApplyMetamultiplierIncrease()| {
-            self.set_metamultiplier((self.metamultiplier + 1).clamp(1, 5), events);
-        });
-
-        event.apply(|BuyMetamultiplier()| {
-            self.buy(&Buyable::Metamultiplier, events);
-        });
-
-        event.apply(|BuyBonus()| {
-            self.buy(&Buyable::Double, events);
-        });
-
-        event.apply(|BuyExtend()| {
-            self.buy(&Buyable::Extend, events);
-        });
-
+        
         event.apply(|CompleteLevel(map)| {
             events.cancel("Game", &self.game_over_timer);
             self.flashlamp_timers.iter().for_each(|timer_id| events.cancel("Game", timer_id));
@@ -342,76 +221,4 @@ fn draw_sprites(sprites: &Vec<(Sprite, Position)>, renderer: &mut AssetRenderer)
                 Sprite::Text(text, spritefont, alignment, _) => renderer.draw_text(text, spritefont, x, y, *alignment),
             }
         });
-}
-
-fn drop_miniballs(bonus: u32, bonus_limit: u32, events: &mut Events) {
-    if bonus_limit == 5 {
-        if bonus > 1 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_red".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (140.0, 188.0) });
-            }
-        }
-        if bonus > 2 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_orange".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (142.0, 191.0) });
-            }
-        }
-        if bonus > 3 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_yellow".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (144.0, 194.0) });
-            }
-        }
-        if bonus > 4 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_green".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (144.0, 197.0) });
-            }
-        }
-    }
-    else {
-        if bonus > 1 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_red".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (140.0, 188.0) });
-            }
-        }
-        if bonus > 2 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_orange".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (140.0, 191.0) });
-            }
-        }
-        if bonus > 3 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_orange".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (144.0, 191.0) });
-            }
-        }
-        if bonus > 4 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_yellow".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (140.0, 194.0) });
-            }
-        }
-        if bonus > 5 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_yellow".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (144.0, 194.0) });
-            }
-        }
-        if bonus > 6 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_yellow".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (148.0, 194.0) });
-            }
-        }
-        if bonus > 7 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_green".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (140.0, 197.0) });
-            }
-        }
-        if bonus > 8 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_green".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (144.0, 197.0) });
-            }
-        }
-        if bonus > 9 {
-            for _ in 0..3 {
-                events.fire(SpawnFailureBall { sprite: "small_ball_green".to_string(), dx: rand::random_range(-200.0..200.0), dy: 0.0, position: (148.0, 197.0) });
-            }
-        }
-    }
 }
