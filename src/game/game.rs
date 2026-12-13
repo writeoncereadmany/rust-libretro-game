@@ -1,4 +1,4 @@
-use crate::app::pandamonium::ToHighScoreScreen;
+use crate::app::pandamonium::{ToHighScoreScreen, ToTitlescreen};
 use crate::component::graphics::Sprite;
 use crate::component::physics::Position;
 use crate::entities::load_map;
@@ -161,6 +161,9 @@ impl Screen for Game {
             if button == &JoypadState::SELECT {
                 self.paused = !self.paused;
             }
+            if button == &JoypadState::START {
+                events.fire(ToTitlescreen());
+            }
         });
 
         event.apply(|Pause()| { self.paused = true; });
@@ -183,7 +186,7 @@ impl Screen for Game {
                 events.schedule("Game", Duration::from_secs_f64(1.5), StartLevel(self.current_level.clone()));
             }
         });
-        
+
         event.apply(|CompleteLevel(map)| {
             events.cancel("Game", &self.game_over_timer);
             self.flashlamp_timers.iter().for_each(|timer_id| events.cancel("Game", timer_id));
