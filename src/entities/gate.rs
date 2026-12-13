@@ -96,7 +96,7 @@ fn spawn_tollsign(tollsign: &SpawnTollsign, world: &mut Entities, _events: &mut 
     if let Some(toll) = tollsign.toll {
         world.spawn(
             entity()
-                .with(Position(tollsign.x + 12.0, tollsign.y + 6.0))
+                .with(Position(tollsign.x + 6.0, tollsign.y + 6.0))
                 .with(Toll(toll))
                 .with(Sprite::text(
                     toll.to_string(),
