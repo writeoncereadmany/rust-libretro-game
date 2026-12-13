@@ -5,7 +5,7 @@ use crate::component::physics::Position;
 use crate::component::time::{Period, Phase};
 use crate::entities::hero::Hero;
 use crate::game::game::{BuyDouble, BuyExtend, BuyMetamultiplier};
-use derive::{spawn, system, Constant, Event, Variable};
+use derive::{spawn, system, Constant, Event};
 use engine::entities::entity::{entity, Entities, EntityId};
 use engine::events::event::Events;
 use engine::events::spawner::Spawn;
