@@ -12,6 +12,7 @@ use engine::events::event::Events;
 use engine::events::spawner::Spawn;
 use engine::renderer::spritefont::{Alignment, HorizontalAlignment, VerticalAlignment};
 use engine::shapes::shape::Shape;
+use crate::number::simplify;
 
 #[derive(Constant, Clone)]
 struct Toll(u32);
@@ -99,7 +100,7 @@ fn spawn_tollsign(tollsign: &SpawnTollsign, world: &mut Entities, _events: &mut 
                 .with(Position(tollsign.x + 6.0, tollsign.y + 6.0))
                 .with(Toll(toll))
                 .with(Sprite::text(
-                    toll.to_string(),
+                    simplify(&toll),
                     "Spritefont_Small".to_string(),
                     Alignment::aligned(HorizontalAlignment::CENTER, VerticalAlignment::MIDDLE),
                     10,

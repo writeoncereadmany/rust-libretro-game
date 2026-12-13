@@ -4,6 +4,7 @@ mod screens;
 mod component;
 mod entities;
 mod input;
+mod number;
 
 use crate::app::pandamonium::Pandamonium;
 use engine::events::event::Events;
